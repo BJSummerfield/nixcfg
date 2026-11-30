@@ -15,13 +15,13 @@
 }:
 cudaPackages_13_4.backendStdenv.mkDerivation {
   pname = "ninfer";
-  version = "0-unstable-2026-11-24";
+  version = "0-unstable-2026-11-29";
 
   src = fetchFromGitHub {
     owner = "Neroued";
     repo = "ninfer";
-    rev = "9ebb72ed756ecbec5dbc18ee22d58fc08575e129";
-    hash = "sha256-pJYoDZX/X/yUwuHpRLsfk25SJw79a4Pk+PI8K2qU3uY=";
+    rev = "22c225b6017d228ed21c9bf1464d3d9ff24b46de";
+    hash = "sha256-USieztXK0VxneRENFJvf1LE0LohlC5KwtdyaXsZOjok=";
   };
 
   nativeBuildInputs = [
