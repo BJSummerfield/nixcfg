@@ -64,9 +64,9 @@
         maxConcurrency = 4;
         kvDtype = "fp8";
         prefillChunk = 4096;
-        spec = "mtp";
-        draftTokens = 3;
-        proposalHead = "optimized";
+        spec = "dflash2";
+        draftTokens = 7;
+        proposalHead = "full";
         hostCacheMib = 24576;
         pendingTimeoutMs = 600000;
         defaultMaxTokens = 8192;
