@@ -46,10 +46,10 @@
       headroom = 4096;
       maxTokens = 32768;
       thinkingLevels = {
-        minimal = "high";
-        low = "high";
+        minimal = "low";
+        low = "low";
         medium = "high";
-        high = "xhigh";
+        high = "high";
         xhigh = "xhigh";
         max = "xhigh";
       };
