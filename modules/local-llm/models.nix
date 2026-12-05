@@ -67,7 +67,7 @@
         spec = "mtp";
         draftTokens = 3;
         proposalHead = "optimized";
-        hostCacheMib = 16384;
+        hostCacheMib = 24576;
         pendingTimeoutMs = 600000;
         defaultMaxTokens = 8192;
         vision = true;
