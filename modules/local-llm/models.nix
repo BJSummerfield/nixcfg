@@ -38,8 +38,44 @@
         extraArgs = [ ];
       };
     };
+
+    "Qwen4-35B-A3B" = {
+      displayName = "Qwen4 35B A3B (redtruck)";
+
+      reasoning = true;
+      headroom = 4096;
+      maxTokens = 32768;
+      thinkingLevels = {
+        minimal = "low";
+        low = "low";
+        medium = "high";
+        high = "high";
+        xhigh = "xhigh";
+        max = "xhigh";
+      };
+      ninfer = {
+        artifact = {
+          repo = "neroued/Qwen4-35B-A3B-NInfer";
+          revision = "9d2d7d030a6266a15daec5eb447374420c244a95";
+          file = "qwen4_35b_a3b.ninfer";
+          hash = "sha256-6aVr46QKCXajyxpv6dm//NjaRK/Pctltru1R9eGFTYU=";
+        };
+        maxContext = 245760;
+        maxConcurrency = 4;
+        kvDtype = "fp8";
+        prefillChunk = 4096;
+        spec = "dflash2";
+        draftTokens = 7;
+        proposalHead = "full";
+        hostCacheMib = 24576;
+        pendingTimeoutMs = 600000;
+        defaultMaxTokens = 8192;
+        vision = true;
+        extraArgs = [ ];
+      };
+    };
   };
 
-  enabled = [ "Qwen3.8-27B-NVFP4" ];
-  default = "Qwen3.8-27B-NVFP4";
+  enabled = [ "Qwen4-35B-A3B" ];
+  default = "Qwen4-35B-A3B";
 }
