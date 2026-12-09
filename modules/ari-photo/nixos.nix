@@ -114,7 +114,6 @@ in
             "9.9.9.9"
             "1.1.1.1"
           ];
-          hosts.${config.containers.mail.localAddress} = [ config.mine.system.stalwart.hostname ];
           firewall = {
             enable = true;
             allowedTCPPorts = [ port ];

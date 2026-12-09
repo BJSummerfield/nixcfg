@@ -58,6 +58,7 @@
         valetudoMqttPasswordFile = config.sops.secrets.hass-mqtt-valetudo-pw.path;
         homeassistantMqttPasswordFile = config.sops.secrets.hass-mqtt-homeassistant-pw.path;
       };
+      containerEgress.lanAllowed.hass = [ "192.168.0.126/32" ];
       valheim-server = {
         enable = true;
         notifyUrlFile = config.sops.secrets.keybase-webhook-url.path;

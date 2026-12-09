@@ -68,6 +68,7 @@
       stalwart = {
         enable = true;
         publicAccess = true;
+        publicAddress = "178.104.51.195";
         adminPasswordFile = config.sops.secrets.stalwart-mail-admin-pw.path;
         acme.staging = false;
         extraDomains = [ "summerfieldphotography.com" ];
@@ -80,7 +81,7 @@
         };
         namecheap = {
           apiUser = "bjsummerfield";
-          clientIp = "178.104.51.195";
+          clientIp = config.mine.system.stalwart.publicAddress;
           apiKeyFile = config.sops.secrets.namecheap-api-key.path;
         };
       };
