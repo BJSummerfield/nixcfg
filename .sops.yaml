@@ -11,6 +11,7 @@
 keys:
   - &waktu_redtruck age1r32afl3vc8ycjdd25ztk2rnylpna0a47c883u5v94twnwpvwm4rs2g5xv5
   - &waktu_t495 age19n8aeqmdg7knek8nen6cl0w7z6k4s74p7qxmudsryjp5tyqcc3csrx57hx
+  - &recovery age1l5uje39vgkwazaadma62hy3nygjmp5lr0cvldtjcxntmqk7m7q5q5h59js
 
   - &host_redtruck age1z252569rgnyrlg32z59c6dspg0x2786pe6afqzwelfm63maplp7qfzcq79
   - &host_t495 age17ppcm7skehcurp9nhzlp07dxv9ehlj87kxy3e0c2pr0fy03rwejsrddscg
@@ -23,6 +24,7 @@ creation_rules:
   - path_regex: secrets/users/waktu\.yaml$
     key_groups:
       - age:
+          - *recovery
           - *waktu_redtruck
           - *waktu_t495
           - *host_redtruck
@@ -35,6 +37,7 @@ creation_rules:
   - path_regex: secrets/users/sumriri\.yaml$
     key_groups:
       - age:
+          - *recovery
           - *waktu_redtruck
           - *waktu_t495
           - *host_t495
@@ -43,6 +46,7 @@ creation_rules:
   - path_regex: secrets/users/sword\.yaml$
     key_groups:
       - age:
+          - *recovery
           - *waktu_redtruck
           - *waktu_t495
           - *host_t495
@@ -51,6 +55,7 @@ creation_rules:
   - path_regex: secrets/users/jellyuser\.yaml$
     key_groups:
       - age:
+          - *recovery
           - *waktu_redtruck
           - *waktu_t495
           - *host_elitebook
@@ -58,6 +63,7 @@ creation_rules:
   - path_regex: secrets/hosts/redtruck\.yaml$
     key_groups:
       - age:
+          - *recovery
           - *waktu_redtruck
           - *waktu_t495
           - *host_redtruck
@@ -65,6 +71,7 @@ creation_rules:
   - path_regex: secrets/hosts/t495\.yaml$
     key_groups:
       - age:
+          - *recovery
           - *waktu_redtruck
           - *waktu_t495
           - *host_t495
@@ -72,6 +79,7 @@ creation_rules:
   - path_regex: secrets/hosts/paynefield\.yaml$
     key_groups:
       - age:
+          - *recovery
           - *waktu_redtruck
           - *waktu_t495
           - *host_paynefield
@@ -79,6 +87,7 @@ creation_rules:
   - path_regex: secrets/hosts/vps\.yaml$
     key_groups:
       - age:
+          - *recovery
           - *waktu_redtruck
           - *waktu_t495
           - *host_vps
@@ -86,6 +95,7 @@ creation_rules:
   - path_regex: secrets/services/restic-b2\.yaml$
     key_groups:
       - age:
+          - *recovery
           - *waktu_redtruck
           - *waktu_t495
           - *host_paynefield
@@ -94,6 +104,7 @@ creation_rules:
   - path_regex: secrets/services/nix-cache-b2\.yaml$
     key_groups:
       - age:
+          - *recovery
           - *waktu_redtruck
           - *waktu_t495
           - *host_redtruck
@@ -105,5 +116,6 @@ creation_rules:
   - path_regex: secrets/.*\.yaml$
     key_groups:
       - age:
+          - *recovery
           - *waktu_redtruck
           - *waktu_t495
