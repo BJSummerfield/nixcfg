@@ -48,8 +48,13 @@ the security boundary; no sandbox wraps your commands.
 - Refer to tools by package name, never by a `/nix/store/<hash>-...` path:
   garbage collection deletes unreferenced paths, so a recorded hash works
   until it abruptly does not.
-- Git push, pull and clone authenticate through a credential helper reading a
-  GitHub token; `gh` gets `GH_TOKEN` from the same secret. The token is scoped
-  to specific repositories, so an auth or permission failure usually means the
-  repository is out of scope: report it rather than retrying.
-- Network access is unrestricted.
+- In `devbox`, git and `gh` authenticate as a GitHub App with short-lived
+  tokens fetched on each use; commits are authored by the App's bot account
+  (`git config user.name` names it) and are not signed. In `workbox`, they use
+  a token scoped to specific repositories. Merging is the owner's: push a
+  branch and open a pull request. An auth or permission failure usually means
+  the repository is out of scope: report it rather than retrying.
+- The internet is reachable without restriction. The home LAN and every other
+  private address range are blocked from all containers; other machines and
+  services are reached over the tailnet, whose access rules decide what is
+  visible.

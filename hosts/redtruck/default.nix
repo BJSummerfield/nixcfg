@@ -86,6 +86,10 @@
           githubApp = {
             appId = "Iv23liixfnJsXgVCGlvJ";
             installationId = "191003511";
+            author = {
+              name = "brian-p-agent[bot]";
+              email = "367115119+brian-p-agent[bot]@users.noreply.github.com";
+            };
             keyFile = config.sops.secrets.brian-p-agent-app-key.path;
           };
           tailnetHostname = "devbox.mist-gamma.ts.net";

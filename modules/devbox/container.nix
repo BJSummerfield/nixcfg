@@ -6,6 +6,7 @@
   hasClaudeToken,
   hasGithubToken,
   hasGithubBroker,
+  gitAuthor,
   withClaude,
 }:
 {
@@ -59,8 +60,11 @@ let
     exec ${lib.getExe pkgs.socat} -u UNIX-CONNECT:/run/ghbroker/sock STDOUT
   '';
 
+  readGithubToken =
+    if hasGithubBroker then "${githubToken}/bin/github-token" else "cat /run/secrets/github-token";
+
   ghWrapped = pkgs.writeShellScriptBin "gh" ''
-    export GH_TOKEN=$(cat /run/secrets/github-token)
+    export GH_TOKEN=$(${readGithubToken})
     exec ${lib.getExe pkgs.gh} "$@"
   '';
 
@@ -101,7 +105,7 @@ in
 
   environment.systemPackages =
     agentPkgs
-    ++ lib.optional hasGithubToken ghWrapped
+    ++ lib.optional (hasGithubToken || hasGithubBroker) ghWrapped
     ++ lib.optional hasGithubBroker githubToken
     ++ (with pkgs; [
       curl
@@ -154,17 +158,21 @@ in
         programs.git = {
           enable = true;
           settings = {
-            user = {
-              name = "BJSummerfield";
-              email = "brianjsummerfield@gmail.com";
-            }
-            // lib.optionalAttrs signCommits {
-              signingkey = "/run/secrets/signing-key";
-            };
+            user =
+              if gitAuthor != null then
+                gitAuthor
+              else
+                {
+                  name = "BJSummerfield";
+                  email = "brianjsummerfield@gmail.com";
+                }
+                // lib.optionalAttrs signCommits {
+                  signingkey = "/run/secrets/signing-key";
+                };
           }
-          // lib.optionalAttrs hasGithubToken {
+          // lib.optionalAttrs (hasGithubToken || hasGithubBroker) {
             credential."https://github.com".helper =
-              "!f() { echo username=x-access-token; echo password=$(cat /run/secrets/github-token); }; f";
+              "!f() { test \"$1\" = get || exit 0; echo username=x-access-token; echo password=$(${readGithubToken}); }; f";
           }
           // lib.optionalAttrs signCommits {
             gpg.format = "ssh";
