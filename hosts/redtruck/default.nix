@@ -22,17 +22,7 @@
       mode = "0400";
       uid = 1500;
     };
-    devbox-github-token = {
-      sopsFile = ../../secrets/hosts/redtruck.yaml;
-      mode = "0440";
-      group = "users";
-    };
     devbox-paseo-password.sopsFile = ../../secrets/hosts/redtruck.yaml;
-    devbox-signing-key = {
-      sopsFile = ../../secrets/hosts/redtruck.yaml;
-      mode = "0400";
-      uid = 1500;
-    };
     researchbox-paseo-password.sopsFile = ../../secrets/hosts/redtruck.yaml;
     workbox-claude-token = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
@@ -79,10 +69,8 @@
       privateCache.enable = true;
       devboxes = {
         devbox = {
-          githubTokenFile = config.sops.secrets.devbox-github-token.path;
           claudeTokenFile = config.sops.secrets.devbox-claude-token.path;
           paseoPasswordFile = config.sops.secrets.devbox-paseo-password.path;
-          signingKeyFile = config.sops.secrets.devbox-signing-key.path;
           githubApp = {
             appId = "Iv23liixfnJsXgVCGlvJ";
             installationId = "191003511";

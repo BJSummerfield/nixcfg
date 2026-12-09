@@ -294,6 +294,14 @@ in
         '';
       }) cfg
       ++ mapAttrsToList (name: box: {
+        assertion = box.githubApp == null || (box.githubTokenFile == null && box.signingKeyFile == null);
+        message = ''
+          mine.system.devboxes.${name}: githubApp is set, so githubTokenFile and
+          signingKeyFile must be null. The App's broker replaces the owner's
+          PAT, and agents in a box with an App do not sign commits.
+        '';
+      }) cfg
+      ++ mapAttrsToList (name: box: {
         assertion = box.claude || box.claudeTokenFile == null;
         message = ''
           mine.system.devboxes.${name}: claudeTokenFile is set but claude is
