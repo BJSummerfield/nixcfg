@@ -1,7 +1,6 @@
 { lib, config, ... }:
 let
   inherit (lib)
-    concatMapStrings
     concatStrings
     concatStringsSep
     mapAttrsToList
@@ -19,14 +18,10 @@ let
     "224.0.0.0/4"
   ];
   exceptions = concatStrings (
-    mapAttrsToList (
-      name: nets:
-      concatMapStrings (net: ''
-        iptables -w -A container-egress -i ve-${name} -m conntrack --ctorigdst ${net} -j RETURN
-      '') nets
-    ) cfg.lanAllowed
+    mapAttrsToList (name: nets: ''
+      iifname "ve-${name}" ct original ip daddr { ${concatStringsSep ", " nets} } accept
+    '') cfg.lanAllowed
   );
-  hook = "nixos-filter-forward -i ve-+ -m conntrack --ctstate NEW -j container-egress";
 in
 {
   options.mine.system.containerEgress.lanAllowed = mkOption {
@@ -48,27 +43,36 @@ in
   };
 
   config = mkIf config.networking.nat.enable {
-    assertions = mapAttrsToList (name: _: {
+    assertions = [
+      {
+        assertion = config.networking.nftables.enable;
+        message = "mine.system.containerEgress needs networking.nftables.enable on hosts with NAT";
+      }
+    ]
+    ++ mapAttrsToList (name: _: {
       assertion = config.containers ? ${name};
       message = "mine.system.containerEgress.lanAllowed.${name}: there is no container named ${name}";
     }) cfg.lanAllowed;
 
-    networking.nat = {
-      extraCommands = ''
-        iptables -w -N container-egress 2>/dev/null || iptables -w -F container-egress
-      ''
-      + exceptions
-      + ''
-        iptables -w -A container-egress -p udp --dport 41641 -j RETURN
-        for net in ${concatStringsSep " " privateRanges}; do
-          iptables -w -A container-egress -m conntrack --ctorigdst "$net" -j DROP
-        done
-        iptables -w -I ${hook}
-      '';
-      extraStopCommands = ''
-        iptables -w -D ${hook} 2>/dev/null || true
-        iptables -w -F container-egress 2>/dev/null || true
-        iptables -w -X container-egress 2>/dev/null || true
+    networking.nftables.tables.container-egress = {
+      family = "inet";
+      content = ''
+        set private {
+          type ipv4_addr
+          flags interval
+          elements = { ${concatStringsSep ", " privateRanges} }
+        }
+
+        chain forward {
+          type filter hook forward priority filter; policy accept;
+          iifname "ve-*" ct state new jump container
+        }
+
+        chain container {
+          ${exceptions}
+          udp dport 41641 accept
+          ct original ip daddr @private drop
+        }
       '';
     };
   };
