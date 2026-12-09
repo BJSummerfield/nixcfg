@@ -44,6 +44,18 @@ in
       default = "brianjs.com";
     };
 
+    publicAddress = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "203.0.113.10";
+      description = ''
+        The host's public IPv4 address. With publicAccess, connections from
+        the host and its containers to this address on the mail ports are
+        reflected to the mail container, so local senders reach it the same
+        way outside clients do.
+      '';
+    };
+
     extraDomains = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -189,6 +201,7 @@ in
             sourcePort = p;
             destination = "192.168.100.43:${toString p}";
             proto = "tcp";
+            loopbackIPs = lib.optional (cfg.publicAddress != null) cfg.publicAddress;
           })
           [
             25
