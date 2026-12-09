@@ -95,6 +95,24 @@ in
                     '';
                     example = "/run/secrets/nixcfg-agent-app-key";
                   };
+                  author = mkOption {
+                    type = types.submodule {
+                      options = {
+                        name = mkOption { type = types.str; };
+                        email = mkOption { type = types.str; };
+                      };
+                    };
+                    description = ''
+                      Git author for commits made in the container: the App's
+                      bot account, so commits are attributed to it rather than
+                      to the owner. The email is the bot's noreply address,
+                      `<bot user id>+<slug>[bot]@users.noreply.github.com`.
+                    '';
+                    example = {
+                      name = "my-app[bot]";
+                      email = "12345+my-app[bot]@users.noreply.github.com";
+                    };
+                  };
                   tokenRequest = mkOption {
                     type = types.attrsOf types.anything;
                     default = { };
@@ -353,11 +371,12 @@ in
         (import ./container.nix {
           inherit inputs;
           inherit (box) tailnetHostname;
-          signCommits = box.signingKeyFile != null;
+          signCommits = box.signingKeyFile != null && box.githubApp == null;
           hasEnvironmentFile = box.environmentFile != null;
           hasClaudeToken = box.claudeTokenFile != null;
           hasGithubToken = box.githubTokenFile != null;
           hasGithubBroker = box.githubApp != null;
+          gitAuthor = if box.githubApp != null then box.githubApp.author else null;
           withClaude = box.claude;
         })
       ];
