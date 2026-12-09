@@ -32,6 +32,7 @@
       mode = "0400";
       uid = 1500;
     };
+    nixcfg-agent-app-key.sopsFile = ../../secrets/hosts/redtruck.yaml;
     researchbox-paseo-password.sopsFile = ../../secrets/hosts/redtruck.yaml;
     workbox-claude-token = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
@@ -82,6 +83,11 @@
           claudeTokenFile = config.sops.secrets.devbox-claude-token.path;
           paseoPasswordFile = config.sops.secrets.devbox-paseo-password.path;
           signingKeyFile = config.sops.secrets.devbox-signing-key.path;
+          githubApp = {
+            appId = "Iv23liixfnJsXgVCGlvJ";
+            installationId = "191003511";
+            keyFile = config.sops.secrets.nixcfg-agent-app-key.path;
+          };
           tailnetHostname = "devbox.mist-gamma.ts.net";
           hostAddress = "192.168.100.26";
           localAddress = "192.168.100.27";

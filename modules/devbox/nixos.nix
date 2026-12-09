@@ -19,6 +19,8 @@ let
   cfg = config.mine.system.devboxes;
 in
 {
+  imports = [ ./ghbroker.nix ];
+
   options.mine.system.devboxes = mkOption {
     default = { };
     description = ''
@@ -65,6 +67,63 @@ in
               helper and no `gh`.
             '';
             example = "/run/secrets/devbox-github-token";
+          };
+
+          githubApp = mkOption {
+            type = types.nullOr (
+              types.submodule {
+                options = {
+                  appId = mkOption {
+                    type = types.str;
+                    description = "Client ID or numeric App ID of the GitHub App, used as the JWT issuer.";
+                    example = "Iv23liExampleClient";
+                  };
+                  installationId = mkOption {
+                    type = types.str;
+                    description = "ID of the App installation whose repositories this instance may reach.";
+                    example = "12345678";
+                  };
+                  keyFile = mkOption {
+                    type = types.str;
+                    description = ''
+                      Host path to the App's private key in PEM form, typically
+                      the decrypted path from sops-nix with its default
+                      root-only mode. systemd hands it to the broker through
+                      LoadCredential=; it is never bind-mounted into the
+                      container. A string rather than a path, so a Nix path
+                      literal can't copy the key into the store.
+                    '';
+                    example = "/run/secrets/nixcfg-agent-app-key";
+                  };
+                  tokenRequest = mkOption {
+                    type = types.attrsOf types.anything;
+                    default = { };
+                    description = ''
+                      JSON body of the access-token request. Empty asks for
+                      every repository and permission the installation has;
+                      `repositories` and `permissions` narrow each token.
+                    '';
+                    example = {
+                      repositories = [ "nixcfg" ];
+                      permissions = {
+                        contents = "write";
+                        pull_requests = "write";
+                      };
+                    };
+                  };
+                };
+              }
+            );
+            default = null;
+            description = ''
+              GitHub App this instance gets short-lived tokens for. A broker
+              on the host signs with the App's key and returns a one-hour
+              installation token to each connection on /run/ghbroker/sock
+              inside the container; only the agent uid may connect.
+              `github-token` in the container prints one.
+
+              null leaves this instance without a broker.
+            '';
           };
 
           claude = mkOption {
@@ -265,6 +324,12 @@ in
           isReadOnly = true;
         };
       }
+      // lib.optionalAttrs (box.githubApp != null) {
+        "/run/ghbroker" = {
+          hostPath = "/run/ghbroker-${name}";
+          isReadOnly = false;
+        };
+      }
       // lib.optionalAttrs (box.signingKeyFile != null) {
         "/run/secrets/signing-key" = {
           hostPath = box.signingKeyFile;
@@ -292,6 +357,7 @@ in
           hasEnvironmentFile = box.environmentFile != null;
           hasClaudeToken = box.claudeTokenFile != null;
           hasGithubToken = box.githubTokenFile != null;
+          hasGithubBroker = box.githubApp != null;
           withClaude = box.claude;
         })
       ];
