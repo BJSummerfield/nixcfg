@@ -9,6 +9,7 @@ let
     filterAttrs
     getExe
     mapAttrs'
+    mapAttrsToList
     mkIf
     mkMerge
     nameValuePair
@@ -28,6 +29,8 @@ let
 in
 {
   config = mkIf (boxes != { }) {
+    systemd.tmpfiles.rules = mapAttrsToList (name: _: "d /run/ghbroker-${name} 0700 1500 100 -") boxes;
+
     systemd.sockets = mapAttrs' (
       name: _:
       nameValuePair "ghbroker-${name}" {
@@ -36,8 +39,8 @@ in
         socketConfig = {
           ListenStream = "/run/ghbroker-${name}/sock";
           Accept = true;
-          SocketUser = "1500";
-          SocketMode = "0600";
+          SocketMode = "0666";
+          DirectoryMode = "0700";
         };
       }
     ) boxes;
