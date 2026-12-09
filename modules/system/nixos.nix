@@ -94,6 +94,7 @@ in
 
       networking.networkmanager.enable = true;
       networking.hostName = cfg.hostName;
+      networking.nftables.enable = true;
       time.timeZone = "America/Chicago";
 
       security.sudo.wheelNeedsPassword = cfg.wheelNeedsPassword;
