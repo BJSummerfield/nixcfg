@@ -16,6 +16,7 @@
   ];
 
   sops.secrets = {
+    brian-p-agent-app-key.sopsFile = ../../secrets/hosts/redtruck.yaml;
     devbox-claude-token = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
       mode = "0400";
@@ -82,6 +83,11 @@
           claudeTokenFile = config.sops.secrets.devbox-claude-token.path;
           paseoPasswordFile = config.sops.secrets.devbox-paseo-password.path;
           signingKeyFile = config.sops.secrets.devbox-signing-key.path;
+          githubApp = {
+            appId = "Iv23liixfnJsXgVCGlvJ";
+            installationId = "191003511";
+            keyFile = config.sops.secrets.brian-p-agent-app-key.path;
+          };
           tailnetHostname = "devbox.mist-gamma.ts.net";
           hostAddress = "192.168.100.26";
           localAddress = "192.168.100.27";

@@ -5,6 +5,7 @@
   hasEnvironmentFile,
   hasClaudeToken,
   hasGithubToken,
+  hasGithubBroker,
   withClaude,
 }:
 {
@@ -54,6 +55,10 @@ let
       })
     ];
 
+  githubToken = pkgs.writeShellScriptBin "github-token" ''
+    exec ${lib.getExe pkgs.socat} -u UNIX-CONNECT:/run/ghbroker/sock STDOUT
+  '';
+
   ghWrapped = pkgs.writeShellScriptBin "gh" ''
     export GH_TOKEN=$(cat /run/secrets/github-token)
     exec ${lib.getExe pkgs.gh} "$@"
@@ -97,6 +102,7 @@ in
   environment.systemPackages =
     agentPkgs
     ++ lib.optional hasGithubToken ghWrapped
+    ++ lib.optional hasGithubBroker githubToken
     ++ (with pkgs; [
       curl
       fd
