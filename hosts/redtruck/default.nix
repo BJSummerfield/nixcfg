@@ -16,6 +16,7 @@
   ];
 
   sops.secrets = {
+    brian-p-agent-app-key.sopsFile = ../../secrets/hosts/redtruck.yaml;
     devbox-claude-token = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
       mode = "0400";
@@ -32,7 +33,6 @@
       mode = "0400";
       uid = 1500;
     };
-    nixcfg-agent-app-key.sopsFile = ../../secrets/hosts/redtruck.yaml;
     researchbox-paseo-password.sopsFile = ../../secrets/hosts/redtruck.yaml;
     workbox-claude-token = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
@@ -86,7 +86,7 @@
           githubApp = {
             appId = "Iv23liixfnJsXgVCGlvJ";
             installationId = "191003511";
-            keyFile = config.sops.secrets.nixcfg-agent-app-key.path;
+            keyFile = config.sops.secrets.brian-p-agent-app-key.path;
           };
           tailnetHostname = "devbox.mist-gamma.ts.net";
           hostAddress = "192.168.100.26";
