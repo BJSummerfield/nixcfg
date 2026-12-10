@@ -135,9 +135,10 @@ in
             default = null;
             description = ''
               GitHub App this instance gets short-lived tokens for. A broker
-              on the host signs with the App's key and returns a one-hour
-              installation token to each connection on /run/ghbroker/sock
-              inside the container; only the agent uid may connect.
+              on the host signs with the App's key, gets a one-hour
+              installation token and returns it to each connection on
+              /run/ghbroker/sock inside the container, reusing it until five
+              minutes before it expires; only the agent uid may connect.
               `github-token` in the container prints one.
 
               null leaves this instance without a broker.
