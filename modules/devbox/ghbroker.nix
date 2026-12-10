@@ -23,6 +23,7 @@ let
       curl
       jq
       openssl
+      util-linux
     ];
     text = builtins.readFile ./ghbroker-mint.sh;
   };
@@ -30,6 +31,15 @@ in
 {
   config = mkIf (boxes != { }) {
     systemd.tmpfiles.rules = mapAttrsToList (name: _: "d /run/ghbroker-${name} 0700 1500 100 -") boxes;
+
+    users.users = mapAttrs' (
+      name: _:
+      nameValuePair "ghbroker-${name}" {
+        isSystemUser = true;
+        group = "ghbroker-${name}";
+      }
+    ) boxes;
+    users.groups = mapAttrs' (name: _: nameValuePair "ghbroker-${name}" { }) boxes;
 
     systemd.sockets = mapAttrs' (
       name: _:
@@ -62,10 +72,15 @@ in
             StandardError = "journal";
             LoadCredential = "app-key:${box.githubApp.keyFile}";
             RuntimeMaxSec = 60;
+            User = "ghbroker-${name}";
+            Group = "ghbroker-${name}";
+            RuntimeDirectory = "ghbroker-${name}-cache";
+            RuntimeDirectoryMode = "0700";
+            RuntimeDirectoryPreserve = true;
 
-            DynamicUser = true;
             UMask = "0077";
             NoNewPrivileges = true;
+            RemoveIPC = true;
             CapabilityBoundingSet = "";
             ProtectSystem = "strict";
             ProtectHome = true;
