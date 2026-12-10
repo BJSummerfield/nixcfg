@@ -23,7 +23,11 @@
       uid = 1500;
     };
     devbox-paseo-password.sopsFile = ../../secrets/hosts/redtruck.yaml;
-    researchbox-paseo-password.sopsFile = ../../secrets/hosts/redtruck.yaml;
+    researchbox-paseo-password = {
+      sopsFile = ../../secrets/hosts/redtruck.yaml;
+      mode = "0400";
+      uid = config.mine.system.devboxes.research-box.uidBase;
+    };
     workbox-claude-token = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
       mode = "0400";
@@ -85,6 +89,7 @@
           localAddress = "192.168.100.27";
         };
         research-box = {
+          uidBase = 655360;
           claude = false;
           autoStart = false;
           paseoPasswordFile = config.sops.secrets.researchbox-paseo-password.path;

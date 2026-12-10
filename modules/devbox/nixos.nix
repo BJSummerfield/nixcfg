@@ -17,6 +17,8 @@ let
     types
     ;
   cfg = config.mine.system.devboxes;
+  rootUid = box: if box.uidBase == null then 0 else box.uidBase;
+  bases = lib.filter (b: b != null) (mapAttrsToList (_: box: box.uidBase) cfg);
 in
 {
   imports = [ ./ghbroker.nix ];
@@ -164,6 +166,24 @@ in
             '';
           };
 
+          uidBase = mkOption {
+            type = types.nullOr types.ints.positive;
+            default = null;
+            description = ''
+              First host uid of the container's own user namespace. Container
+              root becomes this uid on the host and the agent becomes
+              uidBase + 1500, so neither is privileged outside the container.
+              Must be a multiple of 65536 and unique per instance.
+
+              Files bind-mounted in keep their host ownership, which is not
+              mapped: secrets read by the container's PID 1 must be owned by
+              uidBase, and secrets read by the agent by uidBase + 1500.
+
+              null keeps the container's uids identical to the host's.
+            '';
+            example = 655360;
+          };
+
           paseoPasswordFile = mkOption {
             type = types.path;
             description = ''
@@ -303,6 +323,16 @@ in
         '';
       }) cfg
       ++ mapAttrsToList (name: box: {
+        assertion = box.uidBase == null || (lib.mod box.uidBase 65536 == 0 && box.uidBase >= 65536);
+        message = "mine.system.devboxes.${name}.uidBase must be a multiple of 65536, at least 65536.";
+      }) cfg
+      ++ [
+        {
+          assertion = lib.length bases == lib.length (lib.unique bases);
+          message = "mine.system.devboxes: two instances share a uidBase.";
+        }
+      ]
+      ++ mapAttrsToList (name: box: {
         assertion = box.claude || box.claudeTokenFile == null;
         message = ''
           mine.system.devboxes.${name}: claudeTokenFile is set but claude is
@@ -316,12 +346,23 @@ in
       externalInterface = config.mine.system.externalInterface;
     };
 
-    systemd.tmpfiles.rules = mapAttrsToList (
-      name: _: "d /var/lib/tailscale-${name} 0700 root root -"
-    ) cfg;
+    systemd.tmpfiles.rules = lib.concatLists (
+      mapAttrsToList (
+        name: box:
+        let
+          uid = toString (rootUid box);
+        in
+        [
+          "d /var/lib/tailscale-${name} 0700 ${uid} ${uid} -"
+          "Z /var/lib/tailscale-${name} - ${uid} ${uid} -"
+        ]
+      ) cfg
+    );
 
     containers = mapAttrs (name: box: {
       privateNetwork = true;
+      privateUsers = if box.uidBase == null then "no" else box.uidBase;
+      extraFlags = lib.optional (box.uidBase != null) "--private-users-ownership=auto";
       inherit (box) autoStart hostAddress localAddress;
 
       allowedDevices = [
