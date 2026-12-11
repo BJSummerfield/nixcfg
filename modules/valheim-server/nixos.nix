@@ -43,6 +43,17 @@ in
   options.mine.system.valheim-server = {
     enable = lib.mkEnableOption "Valheim dedicated server container";
 
+    uidBase = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 917504;
+      description = ''
+        First host uid of the container's user namespace; container root
+        runs as this uid on the host. Secrets the container's root reads
+        must be owned by this uid; its state directories are idmapped and
+        keep their host owners.
+      '';
+    };
+
     serverName = lib.mkOption {
       type = lib.types.str;
       default = "paynefield";
@@ -258,6 +269,13 @@ in
     containers.valheim = {
       autoStart = true;
       privateNetwork = true;
+      privateUsers = cfg.uidBase;
+      extraFlags = [
+        "--private-users-ownership=auto"
+        "--bind=${dataDir}:/var/lib/valheim/home:idmap"
+        "--bind=${serverDir}:/var/lib/valheim/server:idmap"
+        "--bind=${tailscaleDir}:/var/lib/tailscale:idmap"
+      ];
       hostAddress = "192.168.100.32";
       localAddress = "192.168.100.33";
 
@@ -269,20 +287,8 @@ in
       ];
 
       bindMounts = {
-        "/var/lib/valheim/home" = {
-          hostPath = dataDir;
-          isReadOnly = false;
-        };
-        "/var/lib/valheim/server" = {
-          hostPath = serverDir;
-          isReadOnly = false;
-        };
         "/dev/net/tun" = {
           hostPath = "/dev/net/tun";
-          isReadOnly = false;
-        };
-        "/var/lib/tailscale" = {
-          hostPath = tailscaleDir;
           isReadOnly = false;
         };
       }
