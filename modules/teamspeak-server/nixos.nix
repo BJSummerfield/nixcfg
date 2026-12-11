@@ -31,6 +31,8 @@ in
     containers.teamspeak = {
       autoStart = true;
       privateNetwork = true;
+      privateUsers = 720896;
+      extraFlags = [ "--private-users-ownership=auto" ];
       hostAddress = "192.168.100.12";
       localAddress = "192.168.100.13";
 
