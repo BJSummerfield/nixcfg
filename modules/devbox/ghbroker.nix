@@ -30,13 +30,7 @@ let
 in
 {
   config = mkIf (boxes != { }) {
-    systemd.tmpfiles.rules = mapAttrsToList (
-      name: box:
-      let
-        agent = toString ((if box.uidBase == null then 0 else box.uidBase) + 1500);
-      in
-      "d /run/ghbroker-${name} 0700 ${agent} ${agent} -"
-    ) boxes;
+    systemd.tmpfiles.rules = mapAttrsToList (name: _: "d /run/ghbroker-${name} 0700 1500 1500 -") boxes;
 
     users.users = mapAttrs' (
       name: _:

@@ -17,7 +17,6 @@ let
     types
     ;
   cfg = config.mine.system.devboxes;
-  rootUid = box: if box.uidBase == null then 0 else box.uidBase;
   bases = lib.filter (b: b != null) (mapAttrsToList (_: box: box.uidBase) cfg);
 in
 {
@@ -175,9 +174,11 @@ in
               uidBase + 1500, so neither is privileged outside the container.
               Must be a multiple of 65536 and unique per instance.
 
-              Files bind-mounted in keep their host ownership, which is not
-              mapped: secrets read by the container's PID 1 must be owned by
-              uidBase, and secrets read by the agent by uidBase + 1500.
+              The tailscale state and broker socket directories are mounted
+              with idmap, so they keep their host owners. Secrets live on
+              sops-nix's ramfs, which cannot be idmapped: those read by the
+              container's PID 1 must be owned by uidBase, and those read by
+              the agent by uidBase + 1500.
 
               null keeps the container's uids identical to the host's.
             '';
@@ -347,22 +348,22 @@ in
     };
 
     systemd.tmpfiles.rules = lib.concatLists (
-      mapAttrsToList (
-        name: box:
-        let
-          uid = toString (rootUid box);
-        in
-        [
-          "d /var/lib/tailscale-${name} 0700 ${uid} ${uid} -"
-          "Z /var/lib/tailscale-${name} - ${uid} ${uid} -"
-        ]
-      ) cfg
+      mapAttrsToList (name: _: [
+        "d /var/lib/tailscale-${name} 0700 root root -"
+        "Z /var/lib/tailscale-${name} - root root -"
+      ]) cfg
     );
 
     containers = mapAttrs (name: box: {
       privateNetwork = true;
       privateUsers = if box.uidBase == null then "no" else box.uidBase;
-      extraFlags = lib.optional (box.uidBase != null) "--private-users-ownership=auto";
+      extraFlags = lib.optionals (box.uidBase != null) (
+        [
+          "--private-users-ownership=auto"
+          "--bind=/var/lib/tailscale-${name}:/var/lib/tailscale:idmap"
+        ]
+        ++ lib.optional (box.githubApp != null) "--bind=/run/ghbroker-${name}:/run/ghbroker:idmap"
+      );
       inherit (box) autoStart hostAddress localAddress;
 
       allowedDevices = [
@@ -377,13 +378,15 @@ in
           hostPath = "/dev/net/tun";
           isReadOnly = false;
         };
-        "/var/lib/tailscale" = {
-          hostPath = "/var/lib/tailscale-${name}";
-          isReadOnly = false;
-        };
         "/run/secrets/paseo-password" = {
           hostPath = box.paseoPasswordFile;
           isReadOnly = true;
+        };
+      }
+      // lib.optionalAttrs (box.uidBase == null) {
+        "/var/lib/tailscale" = {
+          hostPath = "/var/lib/tailscale-${name}";
+          isReadOnly = false;
         };
       }
       // lib.optionalAttrs (box.githubTokenFile != null) {
@@ -392,7 +395,7 @@ in
           isReadOnly = true;
         };
       }
-      // lib.optionalAttrs (box.githubApp != null) {
+      // lib.optionalAttrs (box.githubApp != null && box.uidBase == null) {
         "/run/ghbroker" = {
           hostPath = "/run/ghbroker-${name}";
           isReadOnly = false;
