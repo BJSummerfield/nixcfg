@@ -24,6 +24,7 @@
   sops.secrets.keybase-webhook-url = {
     sopsFile = ../../secrets/hosts/paynefield.yaml;
     mode = "0400";
+    uid = config.mine.system.valheim-server.uidBase;
   };
   sops.secrets.hass-mqtt-valetudo-pw = {
     sopsFile = ../../secrets/hosts/paynefield.yaml;
