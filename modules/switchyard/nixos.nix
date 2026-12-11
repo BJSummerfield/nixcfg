@@ -61,12 +61,12 @@ in
     containers.switchyard = {
       autoStart = true;
       privateNetwork = true;
+      privateUsers = 786432;
+      extraFlags = [
+        "--private-users-ownership=auto"
+        "--bind=${hostStateDir}:/var/lib/switchyard:idmap"
+      ];
       inherit hostAddress localAddress;
-
-      bindMounts."/var/lib/switchyard" = {
-        hostPath = hostStateDir;
-        isReadOnly = false;
-      };
 
       config = _: {
         users.users.switchyard = {
