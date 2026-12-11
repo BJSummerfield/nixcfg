@@ -1,5 +1,5 @@
 #   sudo nixos-container root-login immich
-#   tailscale up --hostname=immich --advertise-tags=tag:solo-node
+#   tailscale up --hostname=immich --advertise-tags=tag:immich
 #   tailscale serve --bg 2283
 
 {

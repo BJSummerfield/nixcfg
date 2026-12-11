@@ -34,7 +34,7 @@
       externalInterface = "wlan0";
       autoUpgrade.enable = true;
       fish.enable = true;
-      # sudo tailscale up
+      # sudo tailscale up --advertise-tags=tag:server
       remoteAccess = {
         enable = true;
         lanAccess = true;

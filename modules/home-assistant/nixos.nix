@@ -1,6 +1,6 @@
 # Bring-up:
 #   sudo nixos-container root-login hass
-#   tailscale up --hostname=ha --advertise-tags=tag:solo-node
+#   tailscale up --hostname=ha --advertise-tags=tag:ha
 #   tailscale serve --bg 8123
 
 {
