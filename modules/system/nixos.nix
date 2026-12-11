@@ -20,6 +20,9 @@ let
       )
     ) config.containers
   );
+  uidBases = lib.filter builtins.isInt (
+    lib.mapAttrsToList (_: container: container.privateUsers) config.containers
+  );
   sharedAddresses = lib.filter (
     address: lib.count (entry: entry.address == address) containerAddresses > 1
   ) (lib.unique (map (entry: entry.address) containerAddresses));
@@ -73,6 +76,14 @@ in
   config = mkMerge [
     {
       assertions = [
+        {
+          assertion =
+            lib.all (base: base >= 65536 && lib.mod base 65536 == 0) uidBases
+            && lib.length uidBases == lib.length (lib.unique uidBases);
+          message = "Container privateUsers bases must be distinct multiples of 65536: ${
+            lib.concatMapStringsSep ", " toString uidBases
+          }";
+        }
         {
           assertion = sharedAddresses == [ ];
           message = "Containers share an address: ${
