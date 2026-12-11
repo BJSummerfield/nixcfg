@@ -19,6 +19,17 @@ in
 {
   options.mine.system.dns-server = {
     enable = lib.mkEnableOption "Enable AdGuard Home + Unbound DNS container";
+
+    uidBase = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 1048576;
+      description = ''
+        First host uid of the container's user namespace; container root
+        runs as this uid on the host. Secrets the container's root reads
+        must be owned by this uid; its state directories are idmapped and
+        keep their host owners.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -65,6 +76,12 @@ in
     containers.dns = {
       autoStart = true;
       privateNetwork = true;
+      privateUsers = cfg.uidBase;
+      extraFlags = [
+        "--private-users-ownership=auto"
+        "--bind=/var/lib/adguardhome-data:/var/lib/AdGuardHome:idmap"
+        "--bind=/var/lib/tailscale-dns:/var/lib/tailscale:idmap"
+      ];
       hostAddress = "192.168.100.14";
       localAddress = "192.168.100.15";
 
@@ -76,16 +93,8 @@ in
       ];
 
       bindMounts = {
-        "/var/lib/AdGuardHome" = {
-          hostPath = "/var/lib/adguardhome-data";
-          isReadOnly = false;
-        };
         "/dev/net/tun" = {
           hostPath = "/dev/net/tun";
-          isReadOnly = false;
-        };
-        "/var/lib/tailscale" = {
-          hostPath = "/var/lib/tailscale-dns";
           isReadOnly = false;
         };
       };
