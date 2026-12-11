@@ -154,6 +154,8 @@ in
           );
         in
         {
+          hardware.bluetooth.enable = lib.mkForce false;
+
           services.home-assistant = {
             enable = true;
             extraComponents = [
