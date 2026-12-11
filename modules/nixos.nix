@@ -5,6 +5,7 @@
     ./ari-photo/nixos.nix
     ./avahi/nixos.nix
     ./backups/nixos.nix
+    ./build-egress/nixos.nix
     ./container-egress/nixos.nix
     ./dns-server/nixos.nix
     ./filesystems
