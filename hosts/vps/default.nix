@@ -34,10 +34,12 @@
   sops.secrets.stalwart-mail-admin-pw = {
     sopsFile = ../../secrets/hosts/vps.yaml;
     mode = "0400";
+    uid = config.mine.system.stalwart.uidBase;
   };
   sops.secrets.namecheap-api-key = {
     sopsFile = ../../secrets/hosts/vps.yaml;
     mode = "0400";
+    uid = config.mine.system.stalwart.uidBase;
   };
   sops.secrets.restic-b2-env = {
     sopsFile = ../../secrets/services/restic-b2.yaml;

@@ -44,6 +44,18 @@ in
       default = "brianjs.com";
     };
 
+    uidBase = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 851968;
+      description = ''
+        First host uid of the mail container's user namespace; container
+        root runs as this uid on the host. The admin password and Namecheap
+        key files are read by the container's systemd, so they must be owned
+        by this uid. The state and tailscale directories are idmapped and
+        keep their host owners.
+      '';
+    };
+
     publicAddress = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -220,6 +232,12 @@ in
       autoStart = true;
       timeoutStartSec = "5min";
       privateNetwork = true;
+      privateUsers = cfg.uidBase;
+      extraFlags = [
+        "--private-users-ownership=auto"
+        "--bind=${hostStateDir}:/var/lib/stalwart:idmap"
+        "--bind=${hostTailscaleDir}:/var/lib/tailscale:idmap"
+      ];
       hostAddress = "192.168.100.42";
       localAddress = "192.168.100.43";
 
@@ -231,16 +249,8 @@ in
       ];
 
       bindMounts = {
-        "/var/lib/stalwart" = {
-          hostPath = hostStateDir;
-          isReadOnly = false;
-        };
         "/dev/net/tun" = {
           hostPath = "/dev/net/tun";
-          isReadOnly = false;
-        };
-        "/var/lib/tailscale" = {
-          hostPath = hostTailscaleDir;
           isReadOnly = false;
         };
         "/run/stalwart/admin-pw" = {
