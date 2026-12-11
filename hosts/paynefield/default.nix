@@ -28,10 +28,12 @@
   sops.secrets.hass-mqtt-valetudo-pw = {
     sopsFile = ../../secrets/hosts/paynefield.yaml;
     mode = "0400";
+    uid = config.mine.system.home-assistant.uidBase;
   };
   sops.secrets.hass-mqtt-homeassistant-pw = {
     sopsFile = ../../secrets/hosts/paynefield.yaml;
     mode = "0400";
+    uid = config.mine.system.home-assistant.uidBase;
   };
 
   environment.pathsToLink = [

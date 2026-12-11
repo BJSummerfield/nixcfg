@@ -22,6 +22,17 @@ in
   options.mine.system.home-assistant = {
     enable = lib.mkEnableOption "Home Assistant and Mosquitto container";
 
+    uidBase = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 983040;
+      description = ''
+        First host uid of the container's user namespace; container root
+        runs as this uid on the host. Secrets the container's root reads
+        must be owned by this uid; its state directories are idmapped and
+        keep their host owners.
+      '';
+    };
+
     valetudoMqttPasswordFile = lib.mkOption {
       type = lib.types.str;
       description = ''
@@ -76,6 +87,13 @@ in
     containers.hass = {
       autoStart = true;
       privateNetwork = true;
+      privateUsers = cfg.uidBase;
+      extraFlags = [
+        "--private-users-ownership=auto"
+        "--bind=${dataDir}:/var/lib/hass:idmap"
+        "--bind=${mosquittoDir}:/var/lib/mosquitto:idmap"
+        "--bind=${tailscaleDir}:/var/lib/tailscale:idmap"
+      ];
       hostAddress = "192.168.100.34";
       inherit localAddress;
 
@@ -87,20 +105,8 @@ in
       ];
 
       bindMounts = {
-        "/var/lib/hass" = {
-          hostPath = dataDir;
-          isReadOnly = false;
-        };
-        "/var/lib/mosquitto" = {
-          hostPath = mosquittoDir;
-          isReadOnly = false;
-        };
         "/dev/net/tun" = {
           hostPath = "/dev/net/tun";
-          isReadOnly = false;
-        };
-        "/var/lib/tailscale" = {
-          hostPath = tailscaleDir;
           isReadOnly = false;
         };
         "/run/host-secrets/hass-mqtt-valetudo-pw" = {
