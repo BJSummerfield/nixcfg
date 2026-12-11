@@ -26,6 +26,11 @@
     mode = "0400";
     uid = config.mine.system.valheim-server.uidBase;
   };
+  sops.secrets.garage-env = {
+    sopsFile = ../../secrets/hosts/paynefield.yaml;
+    mode = "0400";
+    uid = config.mine.system.garage.uidBase;
+  };
   sops.secrets.hass-mqtt-valetudo-pw = {
     sopsFile = ../../secrets/hosts/paynefield.yaml;
     mode = "0400";
@@ -56,6 +61,10 @@
       };
       jellyfin-server.enable = true;
       immich-server.enable = true;
+      garage = {
+        enable = true;
+        environmentFile = config.sops.secrets.garage-env.path;
+      };
       home-assistant = {
         enable = true;
         valetudoMqttPasswordFile = config.sops.secrets.hass-mqtt-valetudo-pw.path;
