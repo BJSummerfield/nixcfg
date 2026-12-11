@@ -20,9 +20,13 @@
     devbox-claude-token = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
       mode = "0400";
-      uid = 1500;
+      uid = config.mine.system.devboxes.devbox.uidBase + 1500;
     };
-    devbox-paseo-password.sopsFile = ../../secrets/hosts/redtruck.yaml;
+    devbox-paseo-password = {
+      sopsFile = ../../secrets/hosts/redtruck.yaml;
+      mode = "0400";
+      uid = config.mine.system.devboxes.devbox.uidBase;
+    };
     researchbox-paseo-password = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
       mode = "0400";
@@ -31,19 +35,27 @@
     workbox-claude-token = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
       mode = "0400";
-      uid = 1500;
+      uid = config.mine.system.devboxes.workbox.uidBase + 1500;
     };
-    workbox-env.sopsFile = ../../secrets/hosts/redtruck.yaml;
+    workbox-env = {
+      sopsFile = ../../secrets/hosts/redtruck.yaml;
+      mode = "0400";
+      uid = config.mine.system.devboxes.workbox.uidBase;
+    };
     workbox-github-token = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
-      mode = "0440";
-      group = "users";
+      mode = "0400";
+      uid = config.mine.system.devboxes.workbox.uidBase + 1500;
     };
-    workbox-paseo-password.sopsFile = ../../secrets/hosts/redtruck.yaml;
+    workbox-paseo-password = {
+      sopsFile = ../../secrets/hosts/redtruck.yaml;
+      mode = "0400";
+      uid = config.mine.system.devboxes.workbox.uidBase;
+    };
     workbox-signing-key = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
       mode = "0400";
-      uid = 1500;
+      uid = config.mine.system.devboxes.workbox.uidBase + 1500;
     };
   };
 
@@ -73,6 +85,7 @@
       privateCache.enable = true;
       devboxes = {
         devbox = {
+          uidBase = 524288;
           claudeTokenFile = config.sops.secrets.devbox-claude-token.path;
           paseoPasswordFile = config.sops.secrets.devbox-paseo-password.path;
           githubApp = {
@@ -98,6 +111,7 @@
           localAddress = "192.168.100.35";
         };
         workbox = {
+          uidBase = 589824;
           claudeTokenFile = config.sops.secrets.workbox-claude-token.path;
           githubTokenFile = config.sops.secrets.workbox-github-token.path;
           paseoPasswordFile = config.sops.secrets.workbox-paseo-password.path;
