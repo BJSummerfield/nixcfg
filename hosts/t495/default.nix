@@ -18,6 +18,10 @@
   mine = {
     system = {
       hostName = "t495";
+      nixcfgPull = {
+        enable = true;
+        allowReboot = false;
+      };
       externalInterface = "wlp1s0";
       renderGroupGid = 303;
       fish.enable = true;

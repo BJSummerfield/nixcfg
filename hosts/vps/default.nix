@@ -53,8 +53,7 @@
   mine = {
     system = {
       hostName = "vps";
-      autoUpgrade.enable = true;
-      privateCache.enable = true;
+      nixcfgPull.enable = true;
       wheelNeedsPassword = false;
       externalInterface = "enp1s0";
       fish.enable = true;

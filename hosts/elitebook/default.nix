@@ -44,7 +44,7 @@
       hostName = "elitebook";
       externalInterface = "wlp0s20f3";
       renderGroupGid = 303;
-      autoUpgrade.enable = true;
+      nixcfgPull.enable = true;
       fish.enable = true;
       jellybox.enable = true;
       steam.enable = true;
