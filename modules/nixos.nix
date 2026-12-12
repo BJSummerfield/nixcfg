@@ -19,6 +19,7 @@
     ./local-llm/nixos.nix
     ./makemkv/nixos.nix
     ./niri/nixos.nix
+    ./nixcfg-builder/nixos.nix
     ./nvidia/nixos.nix
     ./openssh/nixos.nix
     ./devbox/nixos.nix
