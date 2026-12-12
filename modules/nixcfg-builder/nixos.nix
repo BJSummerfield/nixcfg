@@ -63,6 +63,13 @@ in
       default = "nix-cache";
     };
 
+    skipHosts = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "nixosConfigurations that are neither built nor published.";
+      example = [ "redtruck" ];
+    };
+
     signingKeyFile = lib.mkOption {
       type = lib.types.str;
       description = ''
@@ -93,6 +100,7 @@ in
         REPO = cfg.repo;
         BRANCH = cfg.branch;
         PUBLISH_UNIT = "nixcfg-publish.service";
+        SKIP_HOSTS = lib.concatStringsSep " " cfg.skipHosts;
       };
       serviceConfig = {
         Type = "oneshot";
