@@ -19,6 +19,10 @@ pending=$state/pending
 : >"$pending.tmp"
 failed=()
 for host in "${hosts[@]}"; do
+  if [[ " ${SKIP_HOSTS:-} " == *" $host "* ]]; then
+    rm -f "$state/roots/$host"
+    continue
+  fi
   if path=$(nix build --print-out-paths --out-link "$state/roots/$host" \
     "$flake#nixosConfigurations.$host.config.system.build.toplevel"); then
     printf '%s %s %s %s\n' "$host" "$path" "$head" "$generation" >>"$pending.tmp"
