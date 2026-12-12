@@ -63,8 +63,8 @@ in
       default = "02:30";
       description = ''
         systemd OnCalendar expression for the nightly check, in the host's
-        time zone. A run missed while the host was off happens at the next
-        boot.
+        time zone. A run missed while the host is off is skipped, not made up
+        at boot.
       '';
     };
 
@@ -135,10 +135,7 @@ in
     systemd.timers.nixcfg-build = {
       wantedBy = [ "nixcfg-builder.target" ];
       partOf = [ "nixcfg-builder.target" ];
-      timerConfig = {
-        OnCalendar = cfg.schedule;
-        Persistent = true;
-      };
+      timerConfig.OnCalendar = cfg.schedule;
     };
 
     systemd.services.nixcfg-publish = {
