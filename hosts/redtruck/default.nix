@@ -85,7 +85,7 @@
       };
       nixcfgBuilder = {
         enable = true;
-        gitUrl = "ssh://git@forge.mist-gamma.ts.net:2222/waktu/nixcfg.git";
+        gitUrl = "ssh://forgejo@forge.mist-gamma.ts.net:2222/waktu/nixcfg.git";
         sshKeyFile = config.sops.secrets.nixcfg-deploy-key.path;
         signingKeyFile = config.sops.secrets.nix-cache-signing-key.path;
         s3EnvironmentFile = config.sops.secrets.garage-builder-env.path;
