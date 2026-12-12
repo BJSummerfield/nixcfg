@@ -85,6 +85,8 @@ in
                 SSH_DOMAIN = domain;
                 SSH_PORT = sshPort;
                 SSH_LISTEN_PORT = sshPort;
+                SSH_USER = "git";
+                BUILTIN_SSH_SERVER_USER = "git";
               };
               service = {
                 DISABLE_REGISTRATION = true;
