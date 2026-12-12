@@ -10,6 +10,7 @@
     ./dns-server/nixos.nix
     ./filesystems
     ./fish/nixos.nix
+    ./forgejo/nixos.nix
     ./gamescope/nixos.nix
     ./garage/nixos.nix
     ./home-assistant/nixos.nix
