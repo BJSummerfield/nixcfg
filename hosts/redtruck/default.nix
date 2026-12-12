@@ -90,7 +90,6 @@
         signingKeyFile = config.sops.secrets.nix-cache-signing-key.path;
         s3EnvironmentFile = config.sops.secrets.garage-builder-env.path;
         skipHosts = [ "redtruck" ];
-        webhookPort = 8099;
       };
       nvidia.enable = true;
       openssh.outbound.enable = true;
