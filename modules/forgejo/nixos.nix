@@ -3,7 +3,7 @@
 #   tailscale up --hostname=forge --advertise-tags=tag:forge
 #   tailscale serve --bg 3000
 #   su -s /bin/sh forgejo -c 'forgejo --work-path /var/lib/forgejo admin user create --admin --username waktu --email <address> --random-password'
-# Git over SSH: ssh://git@forge.<tailnet>.ts.net:2222/<owner>/<repo>.git
+# Git over SSH: ssh://forgejo@forge.<tailnet>.ts.net:2222/<owner>/<repo>.git
 { lib, config, ... }:
 let
   cfg = config.mine.system.forgejo;
@@ -69,10 +69,11 @@ in
       };
 
       config =
-        { config, ... }:
+        { config, pkgs, ... }:
         {
           services.forgejo = {
             enable = true;
+            package = pkgs.forgejo;
             database.type = "sqlite3";
             settings = {
               server = {
@@ -92,6 +93,7 @@ in
               };
               session.COOKIE_SECURE = true;
               webhook.ALLOWED_HOST_LIST = "*.mist-gamma.ts.net,100.64.0.0/10";
+              authorized_integration.ALLOWED_DOMAINS = domain;
             };
           };
 
