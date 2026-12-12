@@ -253,9 +253,6 @@ in
   systemd.tmpfiles.rules = [
     "d /home/agent/projects 0755 agent users -"
     "d /var/lib/paseo/worktrees 0755 agent users -"
-    "d /var/tmp/pi-plans 0755 agent users 20d"
-    "d /var/tmp/pi-plans/locks 0755 agent users -"
-    "x /var/tmp/pi-plans/locks"
   ]
   ++ lib.optional withClaude "d /var/tmp/claude-1500 0755 agent users 20d";
 

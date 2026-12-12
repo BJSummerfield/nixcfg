@@ -29,12 +29,9 @@ nothing by itself; each host picks the change up at its next upgrade.
 
 ## Heavy checks
 
-These run one at a time, under
-`flock -w 7200 /var/tmp/pi-plans/locks/heavy.lock <command>`.
-
 - `nix flake check`: evaluates every host, runs the formatter, statix and
   deadnix gates and builds the flake packages. Several minutes and several
-  GB of memory; two in parallel have taken the box down.
+  GB of memory.
 - Any host toplevel build
   (`nix build .#nixosConfigurations.<host>.config.system.build.toplevel`) and
   any home-manager activation package.

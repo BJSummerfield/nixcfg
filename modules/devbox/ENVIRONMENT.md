@@ -28,10 +28,6 @@ the security boundary; no sandbox wraps your commands.
 - `/var/tmp` is on disk and is `$TMPDIR`. It survives reboots but nothing in
   it is durable: systemd-tmpfiles removes entries 20 days after their last
   write (the filesystem is `noatime`, so reading does not refresh age).
-- Memory is shared with the local LLM engine's pinned host cache. Expensive
-  commands (full test suites, flake checks, release builds) run one at a time
-  box-wide: `flock -w 7200 /var/tmp/pi-plans/locks/heavy.lock <command>`.
-  A command run later by someone else needs the same wrapper.
 - The local LLM engine admits at most 32,768 vision tokens per prompt,
   counted over the whole conversation because history is resent every turn:
   about 8 full-size 2000x2000 images. A session on that engine that goes
