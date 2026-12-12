@@ -22,6 +22,8 @@
       mode = "0400";
       uid = config.mine.system.devboxes.devbox.uidBase + 1500;
     };
+    garage-builder-env.sopsFile = ../../secrets/hosts/redtruck.yaml;
+    nix-cache-signing-key.sopsFile = ../../secrets/hosts/redtruck.yaml;
     devbox-paseo-password = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
       mode = "0400";
@@ -79,6 +81,11 @@
       niri = {
         enable = true;
         hostConfig = ./niri.kdl;
+      };
+      nixcfgBuilder = {
+        enable = true;
+        signingKeyFile = config.sops.secrets.nix-cache-signing-key.path;
+        s3EnvironmentFile = config.sops.secrets.garage-builder-env.path;
       };
       nvidia.enable = true;
       openssh.outbound.enable = true;
