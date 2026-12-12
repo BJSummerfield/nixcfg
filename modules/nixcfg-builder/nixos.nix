@@ -85,7 +85,13 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    systemd.targets.nixcfg-builder = {
+      description = "nixcfg builder: timer, build and publish";
+      wantedBy = [ "multi-user.target" ];
+    };
+
     systemd.services.nixcfg-build = {
+      partOf = [ "nixcfg-builder.target" ];
       description = "Build the newest ${cfg.repo} ${cfg.branch} for every host";
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];
@@ -102,7 +108,8 @@ in
     };
 
     systemd.timers.nixcfg-build = {
-      wantedBy = [ "timers.target" ];
+      wantedBy = [ "nixcfg-builder.target" ];
+      partOf = [ "nixcfg-builder.target" ];
       timerConfig = {
         OnBootSec = cfg.interval;
         OnUnitInactiveSec = cfg.interval;
@@ -110,6 +117,7 @@ in
     };
 
     systemd.services.nixcfg-publish = {
+      partOf = [ "nixcfg-builder.target" ];
       description = "Sign and upload built nixcfg systems to Garage";
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];
