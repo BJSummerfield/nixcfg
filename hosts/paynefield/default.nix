@@ -65,6 +65,7 @@
         enable = true;
         environmentFile = config.sops.secrets.garage-env.path;
       };
+      forgejo.enable = true;
       home-assistant = {
         enable = true;
         valetudoMqttPasswordFile = config.sops.secrets.hass-mqtt-valetudo-pw.path;
