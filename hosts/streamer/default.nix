@@ -32,7 +32,7 @@
     system = {
       hostName = "streamer";
       externalInterface = "wlan0";
-      autoUpgrade.enable = true;
+      nixcfgPull.enable = true;
       fish.enable = true;
       # sudo tailscale up
       remoteAccess = {

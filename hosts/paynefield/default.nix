@@ -52,7 +52,7 @@
       hostName = "paynefield";
       externalInterface = "enp1s0";
       renderGroupGid = 303;
-      autoUpgrade.enable = true;
+      nixcfgPull.enable = true;
       dns-server.enable = true;
       fish.enable = true;
       remoteAccess = {

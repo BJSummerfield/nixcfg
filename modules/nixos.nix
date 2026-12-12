@@ -21,6 +21,7 @@
     ./makemkv/nixos.nix
     ./niri/nixos.nix
     ./nixcfg-builder/nixos.nix
+    ./nixcfg-pull/nixos.nix
     ./nvidia/nixos.nix
     ./openssh/nixos.nix
     ./devbox/nixos.nix

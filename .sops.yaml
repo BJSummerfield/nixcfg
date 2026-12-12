@@ -92,6 +92,22 @@ creation_rules:
           - *waktu_t495
           - *host_vps
 
+  - path_regex: secrets/hosts/elitebook\.yaml$
+    key_groups:
+      - age:
+          - *recovery
+          - *waktu_redtruck
+          - *waktu_t495
+          - *host_elitebook
+
+  - path_regex: secrets/hosts/streamer\.yaml$
+    key_groups:
+      - age:
+          - *recovery
+          - *waktu_redtruck
+          - *waktu_t495
+          - *host_streamer
+
   - path_regex: secrets/services/restic-b2\.yaml$
     key_groups:
       - age:
