@@ -55,6 +55,7 @@
       autoUpgrade.enable = true;
       dns-server.enable = true;
       fish.enable = true;
+      # sudo tailscale up --advertise-tags=tag:server
       remoteAccess = {
         enable = true;
         lanAccess = true;

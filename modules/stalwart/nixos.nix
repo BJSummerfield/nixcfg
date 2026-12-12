@@ -1,5 +1,5 @@
 #   sudo nixos-container root-login mail
-#   tailscale up --hostname=mail --advertise-tags=tag:solo-node --accept-dns=false
+#   tailscale up --hostname=mail --advertise-tags=tag:mail --accept-dns=false
 #   tailscale serve --bg 8080
 #     (admin UI: https://mail.mist-gamma.ts.net, log in as admin with the
 #      password from adminPasswordFile)

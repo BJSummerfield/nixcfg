@@ -1,6 +1,6 @@
 # Bring-up:
 #   sudo nixos-container root-login dns
-#   tailscale up --hostname=dns --advertise-tags=tag:solo-node --accept-dns=false
+#   tailscale up --hostname=dns --advertise-tags=tag:dns --accept-dns=false
 #   tailscale serve --bg 3000
 #
 # Set admin password:

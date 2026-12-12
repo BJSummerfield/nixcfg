@@ -1,6 +1,6 @@
 # Bring-up:
 #   sudo nixos-container root-login jellyfin
-#   tailscale up --hostname=jellyfin --advertise-tags=tag:solo-node
+#   tailscale up --hostname=jellyfin --advertise-tags=tag:jellyfin
 #   tailscale serve --bg 8096
 
 {

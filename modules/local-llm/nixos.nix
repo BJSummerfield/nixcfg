@@ -1,6 +1,6 @@
 # Once the container is running log into it with
 # sudo nixos-container root-login local-llm
-# tailscale up --hostname=llm --advertise-tags=tag:solo-node
+# tailscale up --hostname=llm --advertise-tags=tag:llm
 # tailscale serve --bg --https=8443 http://127.0.0.1:5800                  # the engine
 # tailscale serve --bg --https=8443 --set-path /ops http://127.0.0.1:5801  # ninfer-metrics
 # The serve rules must be re-run by hand after a rebuild; they do not follow nix.

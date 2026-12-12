@@ -50,6 +50,7 @@
       steam.enable = true;
       steambox.enable = true;
       pipewire.enable = true;
+      # sudo tailscale up --advertise-tags=tag:server,tag:family
       remoteAccess = {
         enable = true;
         lanAccess = true;

@@ -1,6 +1,6 @@
 # Bring-up:
 #   sudo nixos-container root-login valheim
-#   tailscale up --hostname=valheim --advertise-tags=tag:solo-node
+#   tailscale up --hostname=valheim --advertise-tags=tag:valheim
 #
 # First install or repair:
 #   sudo nixos-container run valheim -- systemctl start valheim-update
