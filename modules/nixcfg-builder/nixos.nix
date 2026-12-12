@@ -14,6 +14,7 @@ let
       git
       jq
       config.nix.package
+      openssh
       systemd
     ];
     text = builtins.readFile ./build.sh;
@@ -35,10 +36,10 @@ in
   options.mine.system.nixcfgBuilder = {
     enable = lib.mkEnableOption "building the newest commit of nixcfg for every host and publishing it to the Garage cache";
 
-    repo = lib.mkOption {
+    gitUrl = lib.mkOption {
       type = lib.types.str;
-      default = "BJSummerfield/nixcfg";
-      description = "Public GitHub repository to build, as owner/name.";
+      default = "https://github.com/BJSummerfield/nixcfg.git";
+      description = "Git URL of the nixcfg repository, https:// or ssh://.";
     };
 
     branch = lib.mkOption {
@@ -46,10 +47,25 @@ in
       default = "main";
     };
 
-    interval = lib.mkOption {
+    sshKeyFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = ''
+        Host path to an SSH private key with read access to the repository,
+        for ssh:// URLs. Loaded into the build unit only, through
+        LoadCredential.
+      '';
+      example = "/run/secrets/nixcfg-deploy-key";
+    };
+
+    schedule = lib.mkOption {
       type = lib.types.str;
-      default = "5min";
-      description = "Time between the end of one check and the start of the next.";
+      default = "02:30";
+      description = ''
+        systemd OnCalendar expression for the nightly check, in the host's
+        time zone. A run missed while the host is off is skipped, not made up
+        at boot.
+      '';
     };
 
     endpoint = lib.mkOption {
@@ -99,11 +115,11 @@ in
 
     systemd.services.nixcfg-build = {
       partOf = [ "nixcfg-builder.target" ];
-      description = "Build the newest ${cfg.repo} ${cfg.branch} for every host";
+      description = "Build the newest nixcfg ${cfg.branch} for every host";
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];
       environment = {
-        REPO = cfg.repo;
+        GIT_URL = cfg.gitUrl;
         BRANCH = cfg.branch;
         PUBLISH_UNIT = "nixcfg-publish.service";
         SKIP_HOSTS = lib.concatStringsSep " " cfg.skipHosts;
@@ -112,16 +128,14 @@ in
         Type = "oneshot";
         ExecStart = lib.getExe build;
         StateDirectory = "nixcfg-build";
+        LoadCredential = lib.optional (cfg.sshKeyFile != null) "deploy-key:${cfg.sshKeyFile}";
       };
     };
 
     systemd.timers.nixcfg-build = {
       wantedBy = [ "nixcfg-builder.target" ];
       partOf = [ "nixcfg-builder.target" ];
-      timerConfig = {
-        OnBootSec = cfg.interval;
-        OnUnitInactiveSec = cfg.interval;
-      };
+      timerConfig.OnCalendar = cfg.schedule;
     };
 
     systemd.services.nixcfg-publish = {
