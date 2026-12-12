@@ -54,8 +54,8 @@ in
 
     endpoint = lib.mkOption {
       type = lib.types.str;
-      default = "garage.mist-gamma.ts.net:3900";
-      description = "Garage S3 endpoint as host:port, reached over plain HTTP.";
+      default = "http://garage.mist-gamma.ts.net:3900";
+      description = "Garage S3 endpoint URL, with its scheme.";
     };
 
     bucket = lib.mkOption {
@@ -118,13 +118,13 @@ in
         ENDPOINT = cfg.endpoint;
         BUCKET = cfg.bucket;
         REGION = "garage";
-        HOME = "/tmp";
-        XDG_CACHE_HOME = "/tmp";
+        HOME = "/run/nixcfg-publish";
       };
       serviceConfig = {
         Type = "oneshot";
         ExecStart = lib.getExe publish;
         DynamicUser = true;
+        RuntimeDirectory = "nixcfg-publish";
         LoadCredential = [
           "signing-key:${cfg.signingKeyFile}"
           "garage-env:${cfg.s3EnvironmentFile}"
