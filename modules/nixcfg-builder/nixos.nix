@@ -14,9 +14,16 @@ let
       git
       jq
       config.nix.package
+      openssh
       systemd
     ];
     text = builtins.readFile ./build.sh;
+  };
+
+  trigger = pkgs.writeShellApplication {
+    name = "nixcfg-build-trigger";
+    runtimeInputs = [ pkgs.systemd ];
+    text = builtins.readFile ./trigger.sh;
   };
 
   publish = pkgs.writeShellApplication {
@@ -35,15 +42,36 @@ in
   options.mine.system.nixcfgBuilder = {
     enable = lib.mkEnableOption "building the newest commit of nixcfg for every host and publishing it to the Garage cache";
 
-    repo = lib.mkOption {
+    gitUrl = lib.mkOption {
       type = lib.types.str;
-      default = "BJSummerfield/nixcfg";
-      description = "Public GitHub repository to build, as owner/name.";
+      default = "https://github.com/BJSummerfield/nixcfg.git";
+      description = "Git URL of the nixcfg repository, https:// or ssh://.";
     };
 
     branch = lib.mkOption {
       type = lib.types.str;
       default = "main";
+    };
+
+    sshKeyFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = ''
+        Host path to an SSH private key with read access to the repository,
+        for ssh:// URLs. Loaded into the build unit only, through
+        LoadCredential.
+      '';
+      example = "/run/secrets/nixcfg-deploy-key";
+    };
+
+    webhookPort = lib.mkOption {
+      type = lib.types.nullOr lib.types.port;
+      default = null;
+      description = ''
+        TCP port on tailscale0 where any HTTP request starts a check of the
+        branch at once. The check reads the branch head from the repository
+        itself, so the request needs no authentication.
+      '';
     };
 
     interval = lib.mkOption {
@@ -91,62 +119,89 @@ in
 
   };
 
-  config = lib.mkIf cfg.enable {
-    systemd.targets.nixcfg-builder = {
-      description = "nixcfg builder: timer, build and publish";
-      wantedBy = [ "multi-user.target" ];
-    };
+  config = lib.mkIf cfg.enable (
+    lib.mkMerge [
+      {
+        systemd.targets.nixcfg-builder = {
+          description = "nixcfg builder: timer, build and publish";
+          wantedBy = [ "multi-user.target" ];
+        };
 
-    systemd.services.nixcfg-build = {
-      partOf = [ "nixcfg-builder.target" ];
-      description = "Build the newest ${cfg.repo} ${cfg.branch} for every host";
-      wants = [ "network-online.target" ];
-      after = [ "network-online.target" ];
-      environment = {
-        REPO = cfg.repo;
-        BRANCH = cfg.branch;
-        PUBLISH_UNIT = "nixcfg-publish.service";
-        SKIP_HOSTS = lib.concatStringsSep " " cfg.skipHosts;
-      };
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = lib.getExe build;
-        StateDirectory = "nixcfg-build";
-      };
-    };
+        systemd.services.nixcfg-build = {
+          partOf = [ "nixcfg-builder.target" ];
+          description = "Build the newest nixcfg ${cfg.branch} for every host";
+          wants = [ "network-online.target" ];
+          after = [ "network-online.target" ];
+          environment = {
+            GIT_URL = cfg.gitUrl;
+            BRANCH = cfg.branch;
+            PUBLISH_UNIT = "nixcfg-publish.service";
+            SKIP_HOSTS = lib.concatStringsSep " " cfg.skipHosts;
+          };
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = lib.getExe build;
+            StateDirectory = "nixcfg-build";
+            LoadCredential = lib.optional (cfg.sshKeyFile != null) "deploy-key:${cfg.sshKeyFile}";
+          };
+        };
 
-    systemd.timers.nixcfg-build = {
-      wantedBy = [ "nixcfg-builder.target" ];
-      partOf = [ "nixcfg-builder.target" ];
-      timerConfig = {
-        OnBootSec = cfg.interval;
-        OnUnitInactiveSec = cfg.interval;
-      };
-    };
+        systemd.timers.nixcfg-build = {
+          wantedBy = [ "nixcfg-builder.target" ];
+          partOf = [ "nixcfg-builder.target" ];
+          timerConfig = {
+            OnBootSec = cfg.interval;
+            OnUnitInactiveSec = cfg.interval;
+          };
+        };
 
-    systemd.services.nixcfg-publish = {
-      partOf = [ "nixcfg-builder.target" ];
-      description = "Sign and upload built nixcfg systems to Garage";
-      wants = [ "network-online.target" ];
-      after = [ "network-online.target" ];
-      environment = {
-        PENDING = "/var/lib/nixcfg-build/pending";
-        ENDPOINT = cfg.endpoint;
-        BUCKET = cfg.bucket;
-        REGION = "garage";
-        HOME = "/run/nixcfg-publish";
-      };
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = lib.getExe publish;
-        DynamicUser = true;
-        RuntimeDirectory = "nixcfg-publish";
-        LoadCredential = [
-          "signing-key:${cfg.signingKeyFile}"
-          "garage-env:${cfg.s3EnvironmentFile}"
-        ];
-        ReadWritePaths = [ "/nix/var/nix/daemon-socket" ];
-      };
-    };
-  };
+        systemd.services.nixcfg-publish = {
+          partOf = [ "nixcfg-builder.target" ];
+          description = "Sign and upload built nixcfg systems to Garage";
+          wants = [ "network-online.target" ];
+          after = [ "network-online.target" ];
+          environment = {
+            PENDING = "/var/lib/nixcfg-build/pending";
+            ENDPOINT = cfg.endpoint;
+            BUCKET = cfg.bucket;
+            REGION = "garage";
+            HOME = "/run/nixcfg-publish";
+          };
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = lib.getExe publish;
+            DynamicUser = true;
+            RuntimeDirectory = "nixcfg-publish";
+            LoadCredential = [
+              "signing-key:${cfg.signingKeyFile}"
+              "garage-env:${cfg.s3EnvironmentFile}"
+            ];
+            ReadWritePaths = [ "/nix/var/nix/daemon-socket" ];
+          };
+        };
+      }
+      (lib.mkIf (cfg.webhookPort != null) {
+        systemd.sockets.nixcfg-build-trigger = {
+          description = "Start a nixcfg build on any HTTP request";
+          wantedBy = [ "nixcfg-builder.target" ];
+          partOf = [ "nixcfg-builder.target" ];
+          listenStreams = [ (toString cfg.webhookPort) ];
+          socketConfig.Accept = true;
+        };
+
+        systemd.services."nixcfg-build-trigger@" = {
+          description = "Start a nixcfg build for one webhook request";
+          environment.BUILD_UNIT = "nixcfg-build.service";
+          serviceConfig = {
+            ExecStart = lib.getExe trigger;
+            StandardInput = "socket";
+            StandardOutput = "socket";
+            StandardError = "journal";
+          };
+        };
+
+        networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ cfg.webhookPort ];
+      })
+    ]
+  );
 }
