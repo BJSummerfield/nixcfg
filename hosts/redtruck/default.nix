@@ -86,7 +86,6 @@
         enable = true;
         signingKeyFile = config.sops.secrets.nix-cache-signing-key.path;
         s3EnvironmentFile = config.sops.secrets.garage-builder-env.path;
-        lockFile = "/var/lib/nixos-containers/devbox/var/tmp/pi-plans/locks/heavy.lock";
       };
       nvidia.enable = true;
       openssh.outbound.enable = true;

@@ -15,7 +15,6 @@ let
       jq
       config.nix.package
       systemd
-      util-linux
     ];
     text = builtins.readFile ./build.sh;
   };
@@ -83,24 +82,6 @@ in
       example = "/run/secrets/garage-builder-env";
     };
 
-    lockFile = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      description = ''
-        Lock shared with other heavy Nix work on the host. When the file
-        exists and is held, the check is skipped until the next interval.
-      '';
-    };
-
-    memoryMax = lib.mkOption {
-      type = lib.types.str;
-      default = "24G";
-      description = ''
-        Hard memory limit for the build unit. Builds run in the unit's own
-        cgroup because the unit uses the store directly instead of the
-        nix-daemon, so the limit covers every compiler it starts.
-      '';
-    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -111,20 +92,12 @@ in
       environment = {
         REPO = cfg.repo;
         BRANCH = cfg.branch;
-        LOCK_FILE = lib.optionalString (cfg.lockFile != null) cfg.lockFile;
         PUBLISH_UNIT = "nixcfg-publish.service";
-        NIX_REMOTE = "local";
-        HOME = "/root";
       };
       serviceConfig = {
         Type = "oneshot";
         ExecStart = lib.getExe build;
         StateDirectory = "nixcfg-build";
-        MemoryMax = cfg.memoryMax;
-        MemorySwapMax = 0;
-        CPUWeight = 20;
-        Nice = 10;
-        IOSchedulingClass = "idle";
       };
     };
 

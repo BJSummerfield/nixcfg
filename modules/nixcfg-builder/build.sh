@@ -10,14 +10,6 @@ if [ "$(cat "$state/attempted" 2>/dev/null || true)" = "$head" ]; then
   exit 0
 fi
 
-if [ -n "${LOCK_FILE:-}" ] && [ -e "$LOCK_FILE" ]; then
-  exec 9<"$LOCK_FILE"
-  if ! flock -n 9; then
-    echo "$LOCK_FILE is held; trying again next round"
-    exit 0
-  fi
-fi
-
 flake="github:$REPO/$head"
 generation=$(nix flake metadata --json "$flake" | jq -r .lastModified)
 mapfile -t hosts < <(nix eval --json "$flake#nixosConfigurations" --apply builtins.attrNames | jq -r '.[]')
