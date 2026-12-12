@@ -24,6 +24,7 @@
     };
     garage-builder-env.sopsFile = ../../secrets/hosts/redtruck.yaml;
     nix-cache-signing-key.sopsFile = ../../secrets/hosts/redtruck.yaml;
+    nixcfg-deploy-key.sopsFile = ../../secrets/hosts/redtruck.yaml;
     devbox-paseo-password = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
       mode = "0400";
@@ -84,6 +85,8 @@
       };
       nixcfgBuilder = {
         enable = true;
+        gitUrl = "ssh://forgejo@forge.mist-gamma.ts.net:2222/waktu/nixcfg.git";
+        sshKeyFile = config.sops.secrets.nixcfg-deploy-key.path;
         signingKeyFile = config.sops.secrets.nix-cache-signing-key.path;
         s3EnvironmentFile = config.sops.secrets.garage-builder-env.path;
         skipHosts = [ "redtruck" ];
