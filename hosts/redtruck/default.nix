@@ -8,6 +8,7 @@
   ];
 
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+  boot.kernelParams = [ "video=DP-1:3440x1440@175" ];
 
   environment.systemPackages = with pkgs; [
     bottom
