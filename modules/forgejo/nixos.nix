@@ -2,6 +2,7 @@
 #   sudo nixos-container root-login forgejo
 #   tailscale up --hostname=forge --advertise-tags=tag:forge
 #   tailscale serve --bg 3000
+#   tailscale serve --bg --set-path /forge-issuer /etc/forge-issuer
 #   su -s /bin/sh forgejo -c 'forgejo --work-path /var/lib/forgejo admin user create --admin --username waktu --email <address> --random-password'
 # Git over SSH: ssh://forgejo@forge.<tailnet>.ts.net:2222/<owner>/<repo>.git
 { lib, config, ... }:
@@ -25,6 +26,17 @@ in
         runs as this uid on the host. Forgejo's data lives in the
         container's own root, which nspawn maps; the tailscale state
         directory is idmapped and keeps its host owner.
+      '';
+    };
+
+    issuerKeys = lib.mkOption {
+      type = lib.types.listOf (lib.types.attrsOf lib.types.str);
+      default = [ ];
+      description = ''
+        Public JWKs of the token issuer published at
+        https://<domain>/forge-issuer, which Forgejo's Authorized
+        Integrations fetch to check the tokens agents present. Empty
+        publishes nothing.
       '';
     };
   };
@@ -71,6 +83,21 @@ in
       config =
         { config, pkgs, ... }:
         {
+          environment.etc = lib.mkIf (cfg.issuerKeys != [ ]) {
+            "forge-issuer/jwks.json" = {
+              text = builtins.toJSON { keys = cfg.issuerKeys; };
+              mode = "0444";
+            };
+            "forge-issuer/.well-known/openid-configuration" = {
+              text = builtins.toJSON {
+                issuer = "https://${domain}/forge-issuer";
+                jwks_uri = "https://${domain}/forge-issuer/jwks.json";
+                id_token_signing_alg_values_supported = [ "EdDSA" ];
+              };
+              mode = "0444";
+            };
+          };
+
           services.forgejo = {
             enable = true;
             package = pkgs.forgejo;

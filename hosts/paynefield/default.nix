@@ -65,7 +65,19 @@
         enable = true;
         environmentFile = config.sops.secrets.garage-env.path;
       };
-      forgejo.enable = true;
+      forgejo = {
+        enable = true;
+        issuerKeys = [
+          {
+            use = "sig";
+            kty = "OKP";
+            kid = "devbox-1";
+            crv = "Ed25519";
+            alg = "EdDSA";
+            x = "W0kVo5ewidb36Tfibal7qekBm76t8bcn4m0MQZe24W4";
+          }
+        ];
+      };
       home-assistant = {
         enable = true;
         valetudoMqttPasswordFile = config.sops.secrets.hass-mqtt-valetudo-pw.path;

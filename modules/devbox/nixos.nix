@@ -20,7 +20,10 @@ let
   bases = lib.filter (b: b != null) (mapAttrsToList (_: box: box.uidBase) cfg);
 in
 {
-  imports = [ ./ghbroker.nix ];
+  imports = [
+    ./ghbroker.nix
+    ./forgebroker.nix
+  ];
 
   options.mine.system.devboxes = mkOption {
     default = { };
@@ -143,6 +146,56 @@ in
               `github-token` in the container prints one.
 
               null leaves this instance without a broker.
+            '';
+          };
+
+          forgejo = mkOption {
+            type = types.nullOr (
+              types.submodule {
+                options = {
+                  url = mkOption {
+                    type = types.str;
+                    description = "Base URL of the Forgejo instance, without a trailing slash; git over HTTPS and tea use it.";
+                    example = "https://forge.example.ts.net";
+                  };
+                  issuer = mkOption {
+                    type = types.str;
+                    description = "Issuer URL registered in the bot user's Authorized Integration; the broker puts it in each token's iss claim.";
+                    example = "https://forge.example.ts.net/forge-issuer";
+                  };
+                  audience = mkOption {
+                    type = types.str;
+                    description = "Audience Forgejo generated for that Authorized Integration; the broker puts it in each token's aud claim.";
+                  };
+                  subject = mkOption {
+                    type = types.str;
+                    description = "Value of each token's sub claim, which the integration's claim rules match.";
+                    example = "devbox";
+                  };
+                  keyFile = mkOption {
+                    type = types.str;
+                    description = ''
+                      Host path to the issuer's private signing key as a JWK, typically
+                      the decrypted path from sops-nix with its default root-only mode.
+                      systemd hands it to the broker through LoadCredential=; it is
+                      never bind-mounted into the container. Its public half must be in
+                      the forge's mine.system.forgejo.issuerKeys.
+                    '';
+                    example = "/run/secrets/forge-issuer-key";
+                  };
+                };
+              }
+            );
+            default = null;
+            description = ''
+              Forgejo Authorized Integration this instance gets short-lived tokens
+              for. A broker on the host signs a one-hour JWT for the integration and
+              returns it to each connection on /run/forgebroker/sock inside the
+              container, reusing it until five minutes before it expires; only the
+              agent uid may connect. `forgejo-token` in the container prints one, and
+              git over HTTPS to `url` and `tea` use it.
+
+              null leaves this instance without a Forgejo broker.
             '';
           };
 
@@ -363,6 +416,7 @@ in
           "--bind=/var/lib/tailscale-${name}:/var/lib/tailscale:idmap"
         ]
         ++ lib.optional (box.githubApp != null) "--bind=/run/ghbroker-${name}:/run/ghbroker:idmap"
+        ++ lib.optional (box.forgejo != null) "--bind=/run/forgebroker-${name}:/run/forgebroker:idmap"
       );
       inherit (box) autoStart hostAddress localAddress;
 
@@ -401,6 +455,12 @@ in
           isReadOnly = false;
         };
       }
+      // lib.optionalAttrs (box.forgejo != null && box.uidBase == null) {
+        "/run/forgebroker" = {
+          hostPath = "/run/forgebroker-${name}";
+          isReadOnly = false;
+        };
+      }
       // lib.optionalAttrs (box.signingKeyFile != null) {
         "/run/secrets/signing-key" = {
           hostPath = box.signingKeyFile;
@@ -430,6 +490,7 @@ in
           hasGithubToken = box.githubTokenFile != null;
           hasGithubBroker = box.githubApp != null;
           gitAuthor = if box.githubApp != null then box.githubApp.author else null;
+          forgejoUrl = if box.forgejo != null then box.forgejo.url else null;
           withClaude = box.claude;
         })
       ];
