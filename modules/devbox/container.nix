@@ -6,6 +6,7 @@
   hasClaudeToken,
   hasGithubToken,
   hasGithubBroker,
+  forgejoUrl,
   gitAuthor,
   withClaude,
 }:
@@ -68,6 +69,16 @@ let
     exec ${lib.getExe pkgs.gh} "$@"
   '';
 
+  forgejoToken = pkgs.writeShellScriptBin "forgejo-token" ''
+    exec ${lib.getExe pkgs.socat} -u UNIX-CONNECT:/run/forgebroker/sock STDOUT
+  '';
+
+  teaWrapped = pkgs.writeShellScriptBin "tea" ''
+    export GITEA_SERVER_URL=${forgejoUrl}
+    export GITEA_SERVER_TOKEN=$(${forgejoToken}/bin/forgejo-token)
+    exec ${lib.getExe pkgs.tea} "$@"
+  '';
+
   claudeSettings = pkgs.writeText "claude-settings.json" (
     builtins.toJSON {
       theme = "dark";
@@ -107,6 +118,10 @@ in
     agentPkgs
     ++ lib.optional (hasGithubToken || hasGithubBroker) ghWrapped
     ++ lib.optional hasGithubBroker githubToken
+    ++ lib.optionals (forgejoUrl != null) [
+      teaWrapped
+      forgejoToken
+    ]
     ++ (with pkgs; [
       curl
       fd
@@ -170,9 +185,16 @@ in
                   signingkey = "/run/secrets/signing-key";
                 };
           }
-          // lib.optionalAttrs (hasGithubToken || hasGithubBroker) {
-            credential."https://github.com".helper =
-              "!f() { test \"$1\" = get || exit 0; echo username=x-access-token; echo password=$(${readGithubToken}); }; f";
+          // lib.optionalAttrs (hasGithubToken || hasGithubBroker || forgejoUrl != null) {
+            credential =
+              lib.optionalAttrs (hasGithubToken || hasGithubBroker) {
+                "https://github.com".helper =
+                  "!f() { test \"$1\" = get || exit 0; echo username=x-access-token; echo password=$(${readGithubToken}); }; f";
+              }
+              // lib.optionalAttrs (forgejoUrl != null) {
+                "${forgejoUrl}".helper =
+                  "!f() { test \"$1\" = get || exit 0; echo username=x; echo password=$(${forgejoToken}/bin/forgejo-token); }; f";
+              };
           }
           // lib.optionalAttrs signCommits {
             gpg.format = "ssh";

@@ -17,6 +17,7 @@
 
   sops.secrets = {
     brian-p-agent-app-key.sopsFile = ../../secrets/hosts/redtruck.yaml;
+    forge-issuer-key.sopsFile = ../../secrets/hosts/redtruck.yaml;
     devbox-claude-token = {
       sopsFile = ../../secrets/hosts/redtruck.yaml;
       mode = "0400";
@@ -107,6 +108,13 @@
               email = "367115119+brian-p-agent[bot]@users.noreply.github.com";
             };
             keyFile = config.sops.secrets.brian-p-agent-app-key.path;
+          };
+          forgejo = {
+            url = "https://forge.mist-gamma.ts.net";
+            issuer = "https://forge.mist-gamma.ts.net/forge-issuer";
+            audience = "u:2:ce9f6dd7-0249-4c93-8b83-ff61714cba0d";
+            subject = "devbox";
+            keyFile = config.sops.secrets.forge-issuer-key.path;
           };
           tailnetHostname = "devbox.mist-gamma.ts.net";
           hostAddress = "192.168.100.26";
