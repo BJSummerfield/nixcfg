@@ -74,8 +74,8 @@ let
   '';
 
   teaWrapped = pkgs.writeShellScriptBin "tea" ''
-    export GITEA_SERVER_URL=${forgejoUrl}
-    export GITEA_SERVER_TOKEN=$(${forgejoToken}/bin/forgejo-token)
+    export GITEA_INSTANCE_URL=${forgejoUrl}
+    export GITEA_TOKEN=$(${forgejoToken}/bin/forgejo-token)
     exec ${lib.getExe pkgs.tea} "$@"
   '';
 
